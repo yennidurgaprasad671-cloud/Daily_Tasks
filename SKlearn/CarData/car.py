@@ -126,8 +126,6 @@ y_pred = regressor.predict(X_test)
 
 print('\n'+'-'*20+'Scores on the Test set'+'-'*20)
 print("R2 Score: {:.2%}".format(r2_score(y_test, y_pred)))
-print("MAE:      {:.2f} Lakhs".format(mean_absolute_error(y_test, y_pred)))
-print("RMSE:     {:.2f} Lakhs".format(root_mean_squared_error(y_test, y_pred)))
 
 
 # ============================================================
@@ -155,3 +153,33 @@ y_pred = regressor.predict(X_test)
 
 print('\n'+'-'*20+'Scores on the Test set'+'-'*20)
 print("R2 Score: {:.2%}".format(r2_score(y_test, y_pred)))
+
+# ============================================================
+# 8. XGBoost Regressor
+# ============================================================
+# Note: Requires 'pip install xgboost' if not already installed
+from xgboost import XGBRegressor
+regressor = XGBRegressor(random_state=0, n_jobs=-1)
+print(regressor)
+
+regressor.fit(X_train, y_train)
+y_pred = regressor.predict(X_test)
+
+print('\n'+'-'*20+'Scores on the Test set'+'-'*20)
+print("R2 Score: {:.2%}".format(r2_score(y_test, y_pred)))
+
+
+# ============================================================
+# 9. Ridge Regression (L2 Regularized Linear Model)
+# ============================================================
+from sklearn.linear_model import Ridge
+regressor = Ridge(alpha=1.0, random_state=0)
+print(regressor)
+
+regressor.fit(X_train, y_train)
+y_pred = regressor.predict(X_test)
+
+print('\n'+'-'*20+'Scores on the Test set'+'-'*20)
+print("R2 Score: {:.2%}".format(r2_score(y_test, y_pred)))
+
+

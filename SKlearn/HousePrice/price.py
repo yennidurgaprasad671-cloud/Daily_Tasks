@@ -157,3 +157,34 @@ y_pred = regressor.predict(X_test)
 
 print('\n'+'-'*20+'Scores on the Test set'+'-'*20)
 print("R2 Score: {:.2%}".format(r2_score(y_test, y_pred)))
+
+
+# ============================================================
+# Model 8: XGBoost Regressor
+# ============================================================
+# Extreme Gradient Boosting: optimized, regularized gradient boosting built for speed and accuracy
+# Note: Requires 'pip install xgboost' if not already installed
+from xgboost import XGBRegressor
+regressor = XGBRegressor(random_state=0, n_jobs=-1)
+print(regressor)
+
+regressor.fit(X_train, y_train)
+y_pred = regressor.predict(X_test)
+
+print('\n'+'-'*20+'Scores on the Test set'+'-'*20)
+print("R2 Score: {:.2%}".format(r2_score(y_test, y_pred)))
+
+
+# ============================================================
+# Model 9: Ridge Regression (L2 Regularized Linear Model)
+# ============================================================
+# Adds an L2 penalty (alpha) to shrink large coefficients and prevent overfitting on many dummy columns
+from sklearn.linear_model import Ridge
+regressor = Ridge(alpha=1.0, random_state=0)
+print(regressor)
+
+regressor.fit(X_train, y_train)
+y_pred = regressor.predict(X_test)
+
+print('\n'+'-'*20+'Scores on the Test set'+'-'*20)
+print("R2 Score: {:.2%}".format(r2_score(y_test, y_pred)))
