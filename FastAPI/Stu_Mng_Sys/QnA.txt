@@ -1,0 +1,38 @@
+1. What is CRUD in FastAPI?
+
+CRUD stands for Create, Read, Update, and Delete. These are the four basic operations used to manage data in an application.
+
+2. Why do we use the POST method for inserting data?
+• Payload capacity: POST sends data securely inside the request body rather than exposing it in the URL (like GET does), allowing you to send complex, structured JSON objects.
+• Non-idempotent behavior: Sending the same POST request multiple times creates multiple new records, which matches the intent of inserting new data.
+
+3. Difference between PUT and PATCH
+Both PUT and PATCH are used to update existing data, but they work differently.
+          PUT	                                               PATCH
+Updates the complete resource representation.	Updates only selected fields.
+Usually requires all fields.	                Requires only the fields to change.
+Used for full updates.	                        Used for partial updates.
+
+4. What is the path parameter?
+A path parameter is a variable included directly in the URL. It is used to identify a particular resource.
+
+5. What is the request body in FastAPI?
+A request body is the data sent by the client to the server, usually in JSON format. It is commonly used with POST, PUT, and PATCH methods.
+
+6. Why do we use Pydantic models?
+Pydantic models are used to validate incoming data and ensure that it follows the expected data types and validation rules.
+
+7. What status code is returned for successful deletion?
+HTTP status code 200 OK is commonly returned when a DELETE operation is successful and the server returns a response message.
+
+8. How can we check whether a student exists before updating?
+We can use a for loop to search for the student ID in the Python list.If the ID exists, we update the student details. Otherwise, we return a 404 error.
+
+9. What happens if duplicate IDs are inserted?
+The outcome depends on how you store the data:
+• In a Python dictionary (students[id] = data): It silently overwrites the existing student's data without warning.
+• In a SQL database (with id as Primary Key): The database throws an IntegrityError / UniqueConstraintError, which crashes the endpoint with a 500 Internal Server Error unless you catch it or check beforehand and raise a 400 Bad Request / 409 Conflict error.
+
+
+10. How does FastAPI automatically generate Swagger UI?
+FastAPI inspects your route decorators, path/query parameters, Python type hints, and Pydantic models to automatically build an OpenAPI schema (a JSON specification describing your API). It then feeds that schema into built-in Swagger UI assets served at the /docs endpoint (e.g., http://127.0.0), letting you test every endpoint directly in your browser.
