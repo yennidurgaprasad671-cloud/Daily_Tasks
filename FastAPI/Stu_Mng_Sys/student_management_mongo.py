@@ -22,10 +22,17 @@ app = FastAPI()
 # ------------------------------------------------------------
 
 # Set your MongoDB Atlas connection string in environment variable
+
+
+
 MONGO_URL = "mongodb+srv://yennidurgaprasad671_db_user:Prasad123@cluster0.m7l4evt.mongodb.net/"
+
 connect(
+    db="student_db",
     host=MONGO_URL,
-    tlsCAFile=certifi.where()
+    tls=True,
+    tlsCAFile=certifi.where(),
+    serverSelectionTimeoutMS=30000
 )
 
 
