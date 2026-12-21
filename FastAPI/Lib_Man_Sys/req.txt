@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+mongoengine
+pymongo
+certifi
+pydantic
