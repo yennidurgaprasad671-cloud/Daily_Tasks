@@ -1,0 +1,155 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f2f5fa;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #263b63;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #263b63;
+    margin-bottom: 20px;
+}
+
+.form-container,
+.search-container,
+.table-container {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #fafbfe;
+    border-radius: 8px;
+    border: 1px solid #e2e7ef;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    color: #333;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2864c5;
+}
+
+.buttons,
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+button {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    color: white;
+    background: #2864c5;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.clear-btn {
+    background: #777;
+}
+
+.view-btn {
+    background: #198754;
+}
+
+.edit-btn {
+    background: #f0a000;
+    margin: 3px;
+}
+
+.delete-btn {
+    background: #dc3545;
+    margin: 3px;
+}
+
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+th,
+td {
+    padding: 12px;
+    border: 1px solid #ddd;
+}
+
+th {
+    background: #263b63;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f1f4f9;
+}
+
+@media (max-width: 700px) {
+
+    .container {
+        padding: 15px;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+}

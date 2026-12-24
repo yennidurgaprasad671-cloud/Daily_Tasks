@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h1>Student Management System</h1>
+
+    <main class="container">
+        <section>
+            <h2 id="form-heading">Add Student</h2>
+            <form id="student-form">
+                <div class="form-grid">
+                    <input type="number" id="student_id" placeholder="Student ID"
+                           min="1" step="1" required>
+                    <input type="text" id="name" placeholder="Student Name"
+                           maxlength="100" required>
+                    <input type="number" id="age" placeholder="Age"
+                           min="1" max="120" step="1" required>
+                    <input type="text" id="course" placeholder="Course"
+                           maxlength="100" required>
+                    <input type="number" id="marks" placeholder="Marks (0–100)"
+                           min="0" max="100" step="0.01" required>
+                </div>
+                <div class="actions">
+                    <button type="submit" id="save-button">Save Student</button>
+                    <button type="button" class="secondary" id="clear-button">Clear</button>
+                </div>
+            </form>
+        </section>
+
+        <hr>
+
+        <section>
+            <h2>Search Student</h2>
+            <div class="search-actions">
+                <input type="number" id="search_id" placeholder="Enter Student ID"
+                       min="1" step="1" aria-label="Student ID to search">
+                <button type="button" id="search-button">Search</button>
+                <button type="button" class="secondary" id="view-all-button">View All Students</button>
+            </div>
+        </section>
+
+        <section>
+            <h2>Student Records</h2>
+            <p id="status" role="status" aria-live="polite"></p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Name</th><th>Age</th>
+                            <th>Course</th><th>Marks</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student_table">
+                        <tr><td colspan="6" class="empty">Loading records…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // FastAPI runs separately from the Flask page server.
+        const API_BASE_URL = "http://127.0.0.1:8000";
+
+        const form = document.getElementById("student-form");
+        const tableBody = document.getElementById("student_table");
+        const statusElement = document.getElementById("status");
+        let editingStudentId = null;
+
+        function showStatus(message, isError = false) {
+            statusElement.textContent = message;
+            statusElement.style.color = isError ? "#b91c1c" : "#475569";
+        }
+
+        async function apiRequest(path, options = {}) {
+            let response;
+            try {
+                response = await fetch(`${API_BASE_URL}${path}`, {
+                    ...options,
+                    headers: {
+                        ...(options.body ? { "Content-Type": "application/json" } : {}),
+                        ...(options.headers || {})
+                    }
+                });
+            } catch (error) {
+                throw new Error("Cannot connect to the API. Make sure FastAPI is running on port 8000.");
+            }
+
+            const result = response.status === 204 ? null : await response.json();
+            if (!response.ok) {
+                const detail = result && result.detail;
+                const message = Array.isArray(detail)
+                    ? detail.map(item => item.msg).join(", ")
+                    : (detail || "The request could not be completed.");
+                throw new Error(message);
+            }
+            return result;
+        }
+
+        function getStudentFormData() {
+            const id = Number(document.getElementById("student_id").value);
+            const age = Number(document.getElementById("age").value);
+            const marks = Number(document.getElementById("marks").value);
+            const name = document.getElementById("name").value.trim();
+            const course = document.getElementById("course").value.trim();
+
+            if (!Number.isInteger(id) || id <= 0) throw new Error("Student ID must be a positive whole number.");
+            if (!Number.isInteger(age) || age <= 0 || age > 120) throw new Error("Age must be between 1 and 120.");
+            if (!name || !course) throw new Error("Name and course cannot be empty.");
+            if (!Number.isFinite(marks) || marks < 0 || marks > 100) throw new Error("Marks must be between 0 and 100.");
+
+            return { id, name, age, course, marks };
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            try {
+                const student = getStudentFormData();
+                const isEditing = editingStudentId !== null;
+                const path = isEditing ? `/students/${editingStudentId}` : "/students";
+                const method = isEditing ? "PUT" : "POST";
+
+                const result = await apiRequest(path, {
+                    method,
+                    body: JSON.stringify(student)
+                });
+
+                showStatus(result.message || "Student saved successfully.");
+                clearForm();
+                await loadStudents();
+            } catch (error) {
+                showStatus(error.message, true);
+            }
+        });
+
+        async function loadStudents() {
+            try {
+                const result = await apiRequest("/students");
+                displayStudents(result.data || []);
+                showStatus(`Showing ${result.count} student(s).`);
+            } catch (error) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="empty">Unable to load student records.</td></tr>';
+                showStatus(error.message, true);
+            }
+        }
+
+        function displayStudents(students) {
+            tableBody.replaceChildren();
+
+            if (!students.length) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 6;
+                cell.className = "empty";
+                cell.textContent = "No student records found.";
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+
+            students.forEach(student => {
+                const row = document.createElement("tr");
+                [student.id, student.name, student.age, student.course, student.marks]
+                    .forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                const actionCell = document.createElement("td");
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit";
+                editButton.textContent = "Edit";
+                editButton.addEventListener("click", () => editStudent(student.id));
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "delete";
+                deleteButton.textContent = "Delete";
+                deleteButton.addEventListener("click", () => deleteStudent(student.id));
+
+                actionCell.append(editButton, deleteButton);
+                row.appendChild(actionCell);
+                tableBody.appendChild(row);
+            });
+        }
+
+        async function searchStudent() {
+            const id = document.getElementById("search_id").value.trim();
+            if (!id || Number(id) <= 0) {
+                showStatus("Enter a valid positive Student ID.", true);
+                return;
+            }
+            try {
+                const student = await apiRequest(`/students/${encodeURIComponent(id)}`);
+                displayStudents([student]);
+                showStatus("Student found.");
+            } catch (error) {
+                displayStudents([]);
+                showStatus(error.message, true);
+            }
+        }
+
+        async function editStudent(id) {
+            try {
+                const student = await apiRequest(`/students/${id}`);
+                editingStudentId = student.id;
+                document.getElementById("student_id").value = student.id;
+                document.getElementById("student_id").readOnly = true;
+                document.getElementById("name").value = student.name;
+                document.getElementById("age").value = student.age;
+                document.getElementById("course").value = student.course;
+                document.getElementById("marks").value = student.marks;
+                document.getElementById("form-heading").textContent = "Update Student";
+                document.getElementById("save-button").textContent = "Update Student";
+                showStatus(`Editing student ID ${student.id}.`);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } catch (error) {
+                showStatus(error.message, true);
+            }
+        }
+
+        async function deleteStudent(id) {
+            if (!window.confirm(`Are you sure you want to delete student ID ${id}?`)) return;
+            try {
+                const result = await apiRequest(`/students/${id}`, { method: "DELETE" });
+                if (editingStudentId === id) clearForm();
+                showStatus(result.message || "Student deleted successfully.");
+                await loadStudents();
+            } catch (error) {
+                showStatus(error.message, true);
+            }
+        }
+
+        function clearForm() {
+            form.reset();
+            editingStudentId = null;
+            document.getElementById("student_id").readOnly = false;
+            document.getElementById("form-heading").textContent = "Add Student";
+            document.getElementById("save-button").textContent = "Save Student";
+        }
+
+        document.getElementById("clear-button").addEventListener("click", clearForm);
+        document.getElementById("search-button").addEventListener("click", searchStudent);
+        document.getElementById("view-all-button").addEventListener("click", loadStudents);
+        document.getElementById("search_id").addEventListener("keydown", event => {
+            if (event.key === "Enter") searchStudent();
+        });
+
+        loadStudents();
+    </script>
+</body>
+</html>

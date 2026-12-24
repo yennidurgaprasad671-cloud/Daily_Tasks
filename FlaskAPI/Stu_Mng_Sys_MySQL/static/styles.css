@@ -1,0 +1,45 @@
+* { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 32px 16px; font-family: Arial, sans-serif;
+            background: #f3f6fb; color: #1f2937;
+        }
+        h1 { text-align: center; color: #1d4ed8; margin: 0 0 24px; }
+        .container {
+            max-width: 1100px; margin: auto; padding: 24px;
+            background: #fff; border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.08);
+        }
+        h2 { margin: 8px 0 16px; color: #334155; }
+        .form-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px; margin-bottom: 14px;
+        }
+        input {
+            width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1;
+            border-radius: 7px; font-size: 15px;
+        }
+        input:focus { outline: 2px solid #bfdbfe; border-color: #3b82f6; }
+        .actions, .search-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+        button {
+            border: 0; border-radius: 7px; padding: 10px 16px;
+            color: white; background: #2563eb; cursor: pointer; font-size: 14px;
+        }
+        button:hover { filter: brightness(.94); }
+        button:disabled { opacity: .6; cursor: wait; }
+        button.secondary { background: #64748b; }
+        button.edit { background: #0f766e; margin-right: 6px; }
+        button.delete { background: #dc2626; }
+        hr { border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0; }
+        .search-actions { margin: 10px 0 22px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        th, td { border: 1px solid #e2e8f0; padding: 11px; text-align: left; }
+        th { background: #eff6ff; color: #1e40af; }
+        tbody tr:nth-child(even) { background: #f8fafc; }
+        #status { min-height: 22px; margin: 12px 0; color: #475569; }
+        .empty { text-align: center; color: #64748b; }
+        @media (max-width: 600px) {
+            body { padding: 18px 10px; }
+            .container { padding: 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }

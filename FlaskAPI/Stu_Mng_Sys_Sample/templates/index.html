@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Management System</h1>
+    <p class="subtitle">Manage Student Records</p>
+
+    <div class="form-container">
+
+        <h2>Add / Update Student</h2>
+
+        <form id="studentForm">
+
+            <input type="hidden" id="studentId">
+
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="name" placeholder="Enter student name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Age</label>
+                <input type="number" id="age" placeholder="Enter age" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label>Course</label>
+                <input type="text" id="course" placeholder="Enter course" required>
+            </div>
+
+            <div class="form-group">
+                <label>Marks</label>
+                <input type="number" id="marks" placeholder="Enter marks"
+                       min="0" max="100" step="any" required>
+            </div>
+
+            <div class="buttons">
+                <button type="submit" id="saveBtn">Save Student</button>
+                <button type="button" class="clear-btn" onclick="clearForm()">Clear</button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="search-container">
+
+        <h2>Search Student</h2>
+
+        <div class="search-box">
+            <input type="number" id="searchId" placeholder="Enter Student ID">
+            <button onclick="searchStudent()">Search</button>
+            <button class="view-btn" onclick="getAllStudents()">View All</button>
+        </div>
+
+        <p id="message"></p>
+
+    </div>
+
+    <div class="table-container">
+
+        <h2>Student Records</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Course</th>
+                    <th>Marks</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentTable">
+                <tr>
+                    <td colspan="6">No student records available</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000/students";
+
+const form = document.getElementById("studentForm");
+
+// Display message
+function showMessage(message, isError = false) {
+    const msg = document.getElementById("message");
+    msg.textContent = message;
+    msg.style.color = isError ? "red" : "green";
+}
+
+// Clear form
+function clearForm() {
+    form.reset();
+    document.getElementById("studentId").value = "";
+    document.getElementById("saveBtn").textContent = "Save Student";
+    showMessage("");
+}
+
+// Add or Update Student
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const id = document.getElementById("studentId").value;
+
+    const student = {
+        name: document.getElementById("name").value.trim(),
+        age: Number(document.getElementById("age").value),
+        course: document.getElementById("course").value.trim(),
+        marks: Number(document.getElementById("marks").value)
+    };
+
+    if (!student.name || !student.course ||
+        student.age <= 0 || student.marks < 0 || student.marks > 100) {
+        showMessage("Please enter valid student details.", true);
+        return;
+    }
+
+    try {
+
+        let response;
+
+        if (id) {
+            // PUT - Update Student
+            response = await fetch(`${API_URL}/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(student)
+            });
+        } else {
+            // POST - Add Student
+            response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(student)
+            });
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Operation failed");
+        }
+
+        showMessage(data.message);
+        clearForm();
+        getAllStudents();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+
+});
+
+
+// GET - View All Students
+async function getAllStudents() {
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch students");
+        }
+
+        const students = await response.json();
+
+        displayStudents(students);
+
+    } catch (error) {
+        showMessage("Cannot connect to FastAPI server. Please start it.", true);
+    }
+
+}
+
+
+// Display Students in Table
+function displayStudents(students) {
+
+    const table = document.getElementById("studentTable");
+
+    table.innerHTML = "";
+
+    if (students.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="6">No student records available</td>
+            </tr>`;
+        return;
+    }
+
+    students.forEach(student => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            student.id,
+            student.name,
+            student.age,
+            student.course,
+            student.marks
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "edit-btn";
+        editBtn.onclick = () => editStudent(student);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = () => deleteStudent(student.id);
+
+        actionCell.appendChild(editBtn);
+        actionCell.appendChild(deleteBtn);
+
+        row.appendChild(actionCell);
+        table.appendChild(row);
+
+    });
+
+}
+
+
+// GET - Search Student By ID
+async function searchStudent() {
+
+    const id = document.getElementById("searchId").value;
+
+    if (!id || Number(id) <= 0) {
+        showMessage("Please enter a valid Student ID.", true);
+        return;
+    }
+
+    try {
+
+        const response = await fetch(`${API_URL}/${id}`);
+
+        const student = await response.json();
+
+        if (!response.ok) {
+            throw new Error(student.detail || "Student not found");
+        }
+
+        displayStudents([student]);
+        showMessage("Student found successfully");
+
+    } catch (error) {
+        displayStudents([]);
+        showMessage(error.message, true);
+    }
+
+}
+
+
+// Load Student Details for Update
+function editStudent(student) {
+
+    document.getElementById("studentId").value = student.id;
+    document.getElementById("name").value = student.name;
+    document.getElementById("age").value = student.age;
+    document.getElementById("course").value = student.course;
+    document.getElementById("marks").value = student.marks;
+
+    document.getElementById("saveBtn").textContent = "Update Student";
+
+    showMessage("Edit student details and click Update Student");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+// DELETE - Delete Student
+async function deleteStudent(id) {
+
+    if (!confirm("Are you sure you want to delete this student?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Delete failed");
+        }
+
+        showMessage(data.message);
+        getAllStudents();
+
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+
+}
+
+
+// Load all students when page opens
+document.addEventListener("DOMContentLoaded", getAllStudents);
+
+</script>
+
+</body>
+</html>
