@@ -1,260 +1,421 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Management System</title>
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='styles.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<style>
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d8dee8;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  margin: 0 4px;
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.edit-icon { color: #2563eb; }
+.edit-icon:hover { background: #eff6ff; border-color: #93c5fd; }
+.delete-icon { color: #dc2626; }
+.delete-icon:hover { background: #fef2f2; border-color: #fca5a5; }
+.icon-btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+
+/* Project overview sections on the home page */
+.project-overview { margin: 30px 0; }
+.project-intro { max-width: 760px; margin-bottom: 20px; }
+.project-intro h2, .project-section-heading { margin: 0 0 10px; }
+.project-intro p { line-height: 1.7; color: #64748b; margin: 0; }
+.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.project-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 5px 18px rgba(15, 23, 42, .04); }
+.project-card .project-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #eff6ff; color: #2563eb; font-size: 21px; margin-bottom: 13px; }
+.project-card h3 { margin: 0 0 8px; font-size: 17px; color: #172554; }
+.project-card p { margin: 0; color: #64748b; line-height: 1.6; font-size: 14px; }
+.project-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.project-stack span { padding: 8px 12px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 600; }
+.project-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: project-step; margin-top: 18px; }
+.project-step { padding: 16px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.project-step b { display: block; color: #1e293b; margin-bottom: 6px; }
+.project-step p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.5; }
+.project-step span { display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; font-weight: 700; margin-bottom: 10px; }
+.project-note { margin-top: 18px; padding: 18px 20px; border-radius: 14px; background: #eff6ff; border: 1px solid #bfdbfe; }
+.project-note p { margin: 5px 0 0; color: #475569; line-height: 1.6; }
+@media (max-width: 800px) {
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .project-grid, .project-steps { grid-template-columns: 1fr; }
+  .project-card { padding: 17px; }
+}
+
+</style>
 </head>
 <body>
-    <h1>Student Management System</h1>
+<header class="nav">
+  <a class="brand" href="#home">Student Management System</a>
+  <nav>
+    <a href="#home">Home</a><a href="#students">Students</a><a href="#add">Add student</a><a href="#about">Help</a>
+  </nav>
+</header>
 
-    <main class="container">
-        <section>
-            <h2 id="form-heading">Add Student</h2>
-            <form id="student-form">
-                <div class="form-grid">
-                    <input type="number" id="student_id" placeholder="Student ID"
-                           min="1" step="1" required>
-                    <input type="text" id="name" placeholder="Student Name"
-                           maxlength="100" required>
-                    <input type="number" id="age" placeholder="Age"
-                           min="1" max="120" step="1" required>
-                    <input type="text" id="course" placeholder="Course"
-                           maxlength="100" required>
-                    <input type="number" id="marks" placeholder="Marks (0–100)"
-                           min="0" max="100" step="0.01" required>
-                </div>
-                <div class="actions">
-                    <button type="submit" id="save-button">Save Student</button>
-                    <button type="button" class="secondary" id="clear-button">Clear</button>
-                </div>
-            </form>
-        </section>
+<main>
+  <section id="home">
+    <div class="hero">
+      <h1>Every student record in one register</h1>
+      <p>Add new students, update their marks and find anyone in seconds.</p>
+      <div class="row"><a class="btn gold" href="#add">Add student</a><a class="btn plain" href="#students">View students</a></div>
+    </div>
+    <div class="stats">
+      <div><b id="s-total">–</b><span>Total students</span></div>
+      <div><b id="s-avg">–</b><span>Average marks</span></div>
+      <div><b id="s-top">–</b><span>Highest marks</span></div>
+      <div><b id="s-courses">–</b><span>Courses</span></div>
+    </div>
 
-        <hr>
+    <section class="project-overview" aria-labelledby="project-about-title">
+      <div class="project-intro">
+        <h2 id="project-about-title">About the Project</h2>
+        <p>
+          The Student Management System is a web-based application designed to make
+          student record management simple and organized. It allows users to maintain
+          student details, manage academic marks, and quickly find the information they need
+          from one place.
+        </p>
+      </div>
 
-        <section>
-            <h2>Search Student</h2>
-            <div class="search-actions">
-                <input type="number" id="search_id" placeholder="Enter Student ID"
-                       min="1" step="1" aria-label="Student ID to search">
-                <button type="button" id="search-button">Search</button>
-                <button type="button" class="secondary" id="view-all-button">View All Students</button>
-            </div>
-        </section>
+      <h2 class="project-section-heading">What You Can Do</h2>
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="project-icon" aria-hidden="true">＋</div>
+          <h3>Add Student Records</h3>
+          <p>Register a student by entering a unique ID, name, age, course and marks.</p>
+        </article>
+        <article class="project-card">
+          <div class="project-icon" aria-hidden="true">▤</div>
+          <h3>View and Search</h3>
+          <p>View the student list and quickly search records by student ID, name or course.</p>
+        </article>
+        <article class="project-card">
+          <div class="project-icon" aria-hidden="true">✎</div>
+          <h3>Update Details</h3>
+          <p>Edit existing student information while keeping the student ID unchanged.</p>
+        </article>
+        <article class="project-card">
+          <div class="project-icon" aria-hidden="true">⌫</div>
+          <h3>Delete Records</h3>
+          <p>Remove a student record when it is no longer required, with a confirmation step.</p>
+        </article>
+        <article class="project-card">
+          <div class="project-icon" aria-hidden="true">↕</div>
+          <h3>Sort and Filter</h3>
+          <p>Organize the list by ID, name or marks, and filter students by course.</p>
+        </article>
+        <article class="project-card">
+          <div class="project-icon" aria-hidden="true">★</div>
+          <h3>Academic Insights</h3>
+          <p>See total students, average marks, highest marks, course count and top performers.</p>
+        </article>
+      </div>
+    </section>
 
-        <section>
-            <h2>Student Records</h2>
-            <p id="status" role="status" aria-live="polite"></p>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th><th>Name</th><th>Age</th>
-                            <th>Course</th><th>Marks</th><th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="student_table">
-                        <tr><td colspan="6" class="empty">Loading records…</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
+    <section class="project-overview panel" aria-labelledby="technology-title">
+      <h2 id="technology-title">Technology Stack</h2>
+      <p class="project-intro">
+        The application uses a Python backend to handle student operations and a
+        browser-based interface to interact with the system.
+      </p>
+      <div class="project-stack" aria-label="Technologies used">
+        <span>Python</span>
+        <span>FastAPI</span>
+        <span>MySQL</span>
+        <span>HTML5</span>
+        <span>CSS3</span>
+        <span>JavaScript</span>
+        <span>REST API</span>
+      </div>
+    </section>
 
-    <script>
-        // FastAPI runs separately from the Flask page server.
-        const API_BASE_URL = "http://127.0.0.1:8000";
+    <section class="project-overview panel" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">How the System Works</h2>
+      <div class="project-steps">
+        <div class="project-step">
+          <span>1</span>
+          <b>Enter Details</b>
+          <p>Fill in the student's ID, name, age, course and marks.</p>
+        </div>
+        <div class="project-step">
+          <span>2</span>
+          <b>Send Request</b>
+          <p>The frontend sends the operation to the FastAPI backend through an API request.</p>
+        </div>
+        <div class="project-step">
+          <span>3</span>
+          <b>Process and Store</b>
+          <p>The backend validates and processes the request and works with the database.</p>
+        </div>
+        <div class="project-step">
+          <span>4</span>
+          <b>Display Results</b>
+          <p>The application displays the latest student records and dashboard statistics.</p>
+        </div>
+      </div>
+      <div class="project-note">
+        <b>Project Goal</b>
+        <p>
+          To provide a simple and user-friendly way to maintain student information,
+          reduce manual record keeping, and make student data easier to access and manage.
+        </p>
+      </div>
+    </section>
 
-        const form = document.getElementById("student-form");
-        const tableBody = document.getElementById("student_table");
-        const statusElement = document.getElementById("status");
-        let editingStudentId = null;
+    <div class="panel"><h2>Top performers</h2><div class="wrap"><table>
+      <thead><tr><th>Name</th><th>Course</th><th>Marks</th></tr></thead><tbody id="top-body"></tbody>
+    </table></div></div>
+  </section>
 
-        function showStatus(message, isError = false) {
-            statusElement.textContent = message;
-            statusElement.style.color = isError ? "#b91c1c" : "#475569";
-        }
+  <section id="students" class="panel" hidden>
+    <div class="head"><h2>Students</h2>
+      <div class="row"><button class="btn plain" id="refresh">Refresh</button><a class="btn" href="#add">Add student</a></div>
+    </div>
+    <div class="row tools">
+      <input id="query" type="search" placeholder="Search by ID, name or course" aria-label="Search students">
+      <select id="course-filter" aria-label="Filter by course"></select>
+      <select id="sort" aria-label="Sort by"><option value="id">Sort by ID</option><option value="name">Sort by name</option><option value="marks">Sort by marks</option></select>
+    </div>
+    <div class="wrap"><table>
+      <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Course</th><th>Marks</th><th>Actions</th></tr></thead>
+      <tbody id="body"></tbody>
+    </table></div>
+    <p id="count" role="status"></p>
+  </section>
 
-        async function apiRequest(path, options = {}) {
-            let response;
-            try {
-                response = await fetch(`${API_BASE_URL}${path}`, {
-                    ...options,
-                    headers: {
-                        ...(options.body ? { "Content-Type": "application/json" } : {}),
-                        ...(options.headers || {})
-                    }
-                });
-            } catch (error) {
-                throw new Error("Cannot connect to the API. Make sure FastAPI is running on port 8000.");
-            }
+  <section id="add" class="panel form" hidden>
+    <h2 id="form-title">Add student</h2>
+    <form id="form">
+      <div class="grid">
+        <label>Student ID<input id="student_id" type="number" min="1" step="1" required></label>
+        <label>Name<input id="name" maxlength="100" required></label>
+        <label>Age<input id="age" type="number" min="1" max="120" step="1" required></label>
+        <label>Course<input id="course" maxlength="100" required></label>
+        <label>Marks (0 to 100)<input id="marks" type="number" min="0" max="100" step="0.01" required></label>
+      </div>
+      <div class="row"><button class="btn" id="save">Save student</button><button type="button" class="btn plain" id="cancel">Cancel</button></div>
+    </form>
+  </section>
 
-            const result = response.status === 204 ? null : await response.json();
-            if (!response.ok) {
-                const detail = result && result.detail;
-                const message = Array.isArray(detail)
-                    ? detail.map(item => item.msg).join(", ")
-                    : (detail || "The request could not be completed.");
-                throw new Error(message);
-            }
-            return result;
-        }
+  <section id="about" class="panel form" hidden>
+    <h2>Help</h2>
+    <p><b>Add a student:</b> open Add student, fill in every field and save. Each ID must be unique.</p>
+    <p><b>Change a record:</b> open Students and choose Edit. The ID cannot be changed.</p>
+    <p><b>Cannot connect?</b> Check that the FastAPI server is running on port 8000.</p>
+  </section>
+</main>
+<footer>Student Management System</footer>
 
-        function getStudentFormData() {
-            const id = Number(document.getElementById("student_id").value);
-            const age = Number(document.getElementById("age").value);
-            const marks = Number(document.getElementById("marks").value);
-            const name = document.getElementById("name").value.trim();
-            const course = document.getElementById("course").value.trim();
+<div id="toast" role="alert" hidden></div>
+<dialog id="confirm">
+  <form method="dialog">
+    <h3>Delete student?</h3><p id="confirm-text"></p>
+    <div class="row"><button class="btn danger" value="yes">Delete student</button><button class="btn plain" value="no">Cancel</button></div>
+  </form>
+</dialog>
 
-            if (!Number.isInteger(id) || id <= 0) throw new Error("Student ID must be a positive whole number.");
-            if (!Number.isInteger(age) || age <= 0 || age > 120) throw new Error("Age must be between 1 and 120.");
-            if (!name || !course) throw new Error("Name and course cannot be empty.");
-            if (!Number.isFinite(marks) || marks < 0 || marks > 100) throw new Error("Marks must be between 0 and 100.");
+<script>
+const API = "http://127.0.0.1:8000";
+const $ = id => document.getElementById(id);
+const FIELDS = ["student_id", "name", "age", "course", "marks"];
+let students = [], editingId = null, loaded = false, timer;
 
-            return { id, name, age, course, marks };
-        }
+function toast(message, isError = false) {
+  const t = $("toast");
+  t.textContent = message;
+  t.className = isError ? "error" : "";
+  t.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => t.hidden = true, 4000);
+}
 
-        form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            try {
-                const student = getStudentFormData();
-                const isEditing = editingStudentId !== null;
-                const path = isEditing ? `/students/${editingStudentId}` : "/students";
-                const method = isEditing ? "PUT" : "POST";
+async function api(path, method = "GET", data) {
+  let res;
+  try {
+    res = await fetch(API + path, data
+      ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }
+      : { method });
+  } catch {
+    throw new Error("Cannot connect to the API. Start FastAPI on port 8000.");
+  }
+  const result = await res.json().catch(() => null);
+  if (!res.ok) {
+    const d = result && result.detail;
+    throw new Error(Array.isArray(d) ? d.map(i => i.msg).join(", ") : d || "The request failed.");
+  }
+  return result;
+}
 
-                const result = await apiRequest(path, {
-                    method,
-                    body: JSON.stringify(student)
-                });
+async function load() {
+  try {
+    students = (await api("/students")).data;
+    loaded = true;
+    render();
+  } catch (e) {
+    loaded = false;
+    message($("body"), 6, "Could not load students. Press Refresh to try again.");
+    message($("top-body"), 3, "Could not load students.");
+    ["s-total", "s-avg", "s-top", "s-courses"].forEach(i => $(i).textContent = "–");
+    $("count").textContent = "";
+    toast(e.message, true);
+  }
+}
 
-                showStatus(result.message || "Student saved successfully.");
-                clearForm();
-                await loadStudents();
-            } catch (error) {
-                showStatus(error.message, true);
-            }
-        });
+function message(body, span, text) {
+  body.replaceChildren();
+  const cell = body.insertRow().insertCell();
+  cell.colSpan = span;
+  cell.className = "empty";
+  cell.textContent = text;
+}
 
-        async function loadStudents() {
-            try {
-                const result = await apiRequest("/students");
-                displayStudents(result.data || []);
-                showStatus(`Showing ${result.count} student(s).`);
-            } catch (error) {
-                tableBody.innerHTML = '<tr><td colspan="6" class="empty">Unable to load student records.</td></tr>';
-                showStatus(error.message, true);
-            }
-        }
+function addRow(body, values) {
+  const row = body.insertRow();
+  values.forEach(v => row.insertCell().textContent = v);
+  return row;
+}
 
-        function displayStudents(students) {
-            tableBody.replaceChildren();
+function button(text, style, action) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "icon-btn " + (style === "danger" ? "delete-icon" : "edit-icon");
+  b.setAttribute("aria-label", text);
+  b.title = text;
+  b.innerHTML = style === "danger"
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg>';
+  b.onclick = action;
+  return b;
+}
 
-            if (!students.length) {
-                const row = document.createElement("tr");
-                const cell = document.createElement("td");
-                cell.colSpan = 6;
-                cell.className = "empty";
-                cell.textContent = "No student records found.";
-                row.appendChild(cell);
-                tableBody.appendChild(row);
-                return;
-            }
+function visible() {
+  const q = $("query").value.trim().toLowerCase(), c = $("course-filter").value, key = $("sort").value;
+  return students
+    .filter(s => (!c || s.course === c) && `${s.id} ${s.name} ${s.course}`.toLowerCase().includes(q))
+    .sort((a, b) => key === "name" ? a.name.localeCompare(b.name) : key === "marks" ? b.marks - a.marks : a.id - b.id);
+}
 
-            students.forEach(student => {
-                const row = document.createElement("tr");
-                [student.id, student.name, student.age, student.course, student.marks]
-                    .forEach(value => {
-                        const cell = document.createElement("td");
-                        cell.textContent = value;
-                        row.appendChild(cell);
-                    });
+function renderTable() {
+  if (!loaded) return;
+  const list = visible(), body = $("body");
+  body.replaceChildren();
+  list.forEach(s => {
+    const cell = addRow(body, [s.id, s.name, s.age, s.course, s.marks]).insertCell();
+    cell.className = "actions";
+    cell.append(button("Edit", "plain", () => edit(s.id)), button("Delete", "danger", () => remove(s)));
+  });
+  if (!list.length) message(body, 6, students.length ? "No students match your search." : "No students yet. Choose Add student to create the first record.");
+  $("count").textContent = `Showing ${list.length} of ${students.length} students`;
+}
 
-                const actionCell = document.createElement("td");
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "edit";
-                editButton.textContent = "Edit";
-                editButton.addEventListener("click", () => editStudent(student.id));
+function render() {
+  const courses = [...new Set(students.map(s => s.course))].sort();
+  const select = $("course-filter"), chosen = select.value;
+  select.replaceChildren(new Option("All courses", ""), ...courses.map(c => new Option(c, c)));
+  select.value = courses.includes(chosen) ? chosen : "";
 
-                const deleteButton = document.createElement("button");
-                deleteButton.type = "button";
-                deleteButton.className = "delete";
-                deleteButton.textContent = "Delete";
-                deleteButton.addEventListener("click", () => deleteStudent(student.id));
+  const marks = students.map(s => s.marks);
+  $("s-total").textContent = students.length;
+  $("s-avg").textContent = marks.length ? (marks.reduce((a, b) => a + b, 0) / marks.length).toFixed(1) : "–";
+  $("s-top").textContent = marks.length ? Math.max(...marks) : "–";
+  $("s-courses").textContent = courses.length;
 
-                actionCell.append(editButton, deleteButton);
-                row.appendChild(actionCell);
-                tableBody.appendChild(row);
-            });
-        }
+  $("top-body").replaceChildren();
+  [...students].sort((a, b) => b.marks - a.marks).slice(0, 5)
+    .forEach(s => addRow($("top-body"), [s.name, s.course, s.marks]));
+  if (!students.length) message($("top-body"), 3, "No students yet.");
+  renderTable();
+}
 
-        async function searchStudent() {
-            const id = document.getElementById("search_id").value.trim();
-            if (!id || Number(id) <= 0) {
-                showStatus("Enter a valid positive Student ID.", true);
-                return;
-            }
-            try {
-                const student = await apiRequest(`/students/${encodeURIComponent(id)}`);
-                displayStudents([student]);
-                showStatus("Student found.");
-            } catch (error) {
-                displayStudents([]);
-                showStatus(error.message, true);
-            }
-        }
+function resetForm() {
+  $("form").reset();
+  editingId = null;
+  $("student_id").readOnly = false;
+  $("form-title").textContent = "Add student";
+  $("save").textContent = "Save student";
+}
 
-        async function editStudent(id) {
-            try {
-                const student = await apiRequest(`/students/${id}`);
-                editingStudentId = student.id;
-                document.getElementById("student_id").value = student.id;
-                document.getElementById("student_id").readOnly = true;
-                document.getElementById("name").value = student.name;
-                document.getElementById("age").value = student.age;
-                document.getElementById("course").value = student.course;
-                document.getElementById("marks").value = student.marks;
-                document.getElementById("form-heading").textContent = "Update Student";
-                document.getElementById("save-button").textContent = "Update Student";
-                showStatus(`Editing student ID ${student.id}.`);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-            } catch (error) {
-                showStatus(error.message, true);
-            }
-        }
+async function edit(id) {
+  try {
+    const s = await api(`/students/${id}`);
+    editingId = s.id;
+    FIELDS.forEach(f => $(f).value = s[f === "student_id" ? "id" : f]);
+    $("student_id").readOnly = true;
+    $("form-title").textContent = "Update student";
+    $("save").textContent = "Update student";
+    location.hash = "add";
+  } catch (e) { toast(e.message, true); }
+}
 
-        async function deleteStudent(id) {
-            if (!window.confirm(`Are you sure you want to delete student ID ${id}?`)) return;
-            try {
-                const result = await apiRequest(`/students/${id}`, { method: "DELETE" });
-                if (editingStudentId === id) clearForm();
-                showStatus(result.message || "Student deleted successfully.");
-                await loadStudents();
-            } catch (error) {
-                showStatus(error.message, true);
-            }
-        }
+function remove(s) {
+  $("confirm-text").textContent = `${s.name} (ID ${s.id}) will be removed permanently.`;
+  const d = $("confirm");
+  d.returnValue = "";
+  d.onclose = async () => {
+    if (d.returnValue !== "yes") return;
+    try {
+      toast((await api(`/students/${s.id}`, "DELETE")).message);
+      if (editingId === s.id) resetForm();
+      await load();
+    } catch (e) { toast(e.message, true); }
+  };
+  d.showModal();
+}
 
-        function clearForm() {
-            form.reset();
-            editingStudentId = null;
-            document.getElementById("student_id").readOnly = false;
-            document.getElementById("form-heading").textContent = "Add Student";
-            document.getElementById("save-button").textContent = "Save Student";
-        }
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  const data = {
+    id: Number($("student_id").value), name: $("name").value.trim(), age: Number($("age").value),
+    course: $("course").value.trim(), marks: Number($("marks").value)
+  };
+  if (!data.name || !data.course) return toast("Name and course cannot be empty.", true);
+  $("save").disabled = true;
+  try {
+    const editing = editingId !== null;
+    const result = await api(editing ? `/students/${editingId}` : "/students", editing ? "PUT" : "POST", data);
+    toast(result.message);
+    resetForm();
+    await load();
+    location.hash = "students";
+  } catch (e) { toast(e.message, true); }
+  finally { $("save").disabled = false; }
+};
 
-        document.getElementById("clear-button").addEventListener("click", clearForm);
-        document.getElementById("search-button").addEventListener("click", searchStudent);
-        document.getElementById("view-all-button").addEventListener("click", loadStudents);
-        document.getElementById("search_id").addEventListener("keydown", event => {
-            if (event.key === "Enter") searchStudent();
-        });
+function route() {
+  const page = ["students", "add", "about"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== page);
+  document.querySelectorAll(".nav nav a").forEach(a =>
+    a.hash === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  window.scrollTo(0, 0);
+}
 
-        loadStudents();
-    </script>
+$("cancel").onclick = () => { resetForm(); location.hash = "students"; };
+$("refresh").onclick = load;
+$("query").oninput = $("course-filter").onchange = $("sort").onchange = renderTable;
+window.onhashchange = route;
+route();
+load();
+</script>
 </body>
 </html>
