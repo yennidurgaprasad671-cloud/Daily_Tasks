@@ -4,230 +4,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Management System</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-<style>
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #d8dee8;
-  border-radius: 9px;
-  background: #fff;
-  cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, transform .18s ease;
-  margin: 0 4px;
-}
-.icon-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.edit-icon { color: #2563eb; }
-.edit-icon:hover { background: #eff6ff; border-color: #93c5fd; }
-.delete-icon { color: #dc2626; }
-.delete-icon:hover { background: #fef2f2; border-color: #fca5a5; }
-.icon-btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-
-/* Project overview sections on the home page */
-.project-overview { margin: 30px 0; }
-.project-intro { max-width: 760px; margin-bottom: 20px; }
-.project-intro h2, .project-section-heading { margin: 0 0 10px; }
-.project-intro p { line-height: 1.7; color: #64748b; margin: 0; }
-.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
-.project-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 5px 18px rgba(15, 23, 42, .04); }
-.project-card .project-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #eff6ff; color: #2563eb; font-size: 21px; margin-bottom: 13px; }
-.project-card h3 { margin: 0 0 8px; font-size: 17px; color: #172554; }
-.project-card p { margin: 0; color: #64748b; line-height: 1.6; font-size: 14px; }
-.project-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
-.project-stack span { padding: 8px 12px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 600; }
-.project-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: project-step; margin-top: 18px; }
-.project-step { padding: 16px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
-.project-step b { display: block; color: #1e293b; margin-bottom: 6px; }
-.project-step p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.5; }
-.project-step span { display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; font-weight: 700; margin-bottom: 10px; }
-.project-note { margin-top: 18px; padding: 18px 20px; border-radius: 14px; background: #eff6ff; border: 1px solid #bfdbfe; }
-.project-note p { margin: 5px 0 0; color: #475569; line-height: 1.6; }
-@media (max-width: 800px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .project-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 520px) {
-  .project-grid, .project-steps { grid-template-columns: 1fr; }
-  .project-card { padding: 17px; }
-}
-
-</style>
 </head>
 <body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h14v-4"/></symbol>
+<symbol id="cake" viewBox="0 0 24 24"><path d="M4 21h16M5 21v-8h14v8M5 16q3.500 3 7 0t7 0M12 13V8M12 3v2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4-4"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></symbol>
+</svg>
 <header class="nav">
   <a class="brand" href="#home">Student Management System</a>
   <nav>
-    <a href="#home">Home</a><a href="#students">Students</a><a href="#add">Add student</a><a href="#about">Help</a>
+    <a href="#home"><svg class="i"><use href="#house"/></svg>Home</a>
+    <a href="#students"><svg class="i"><use href="#users"/></svg>Students</a>
+    <button type="button" class="btn" data-add><svg class="i"><use href="#plus"/></svg>Add student</button>
   </nav>
 </header>
 
 <main>
   <section id="home">
     <div class="hero">
-      <h1>Every student record in one register</h1>
-      <p>Add new students, update their marks and find anyone in seconds.</p>
-      <div class="row"><a class="btn gold" href="#add">Add student</a><a class="btn plain" href="#students">View students</a></div>
+      <div class="hero-copy">
+        <h1>Every student record, in one place.</h1>
+        <p>Enrol new students, find anyone in seconds and keep course details up to date.</p>
+        <div class="row">
+          <button type="button" class="btn gold" data-add><svg class="i"><use href="#plus"/></svg>Add student</button>
+          <a class="btn hero-outline" href="#students"><svg class="i"><use href="#search"/></svg>Find a student</a>
+        </div>
+      </div>
+      <div class="hero-art"><img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=85" alt="Graduates on campus" onerror="this.onerror=null;this.src=this.dataset.backup" data-backup="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320'%3E%3Crect width='400' height='320' fill='%23eaedff'/%3E%3Cpath d='M200 70L340 130 200 190 60 130Z' fill='%231e2766'/%3E%3Cpath d='M120 165v55q80 55 160 0v-55l-80 35Z' fill='%233b4fd8'/%3E%3Cpath d='M320 140v80' stroke='%23ffb830' stroke-width='8'/%3E%3Ccircle cx='320' cy='230' r='12' fill='%23ffb830'/%3E%3C/svg%3E"></div>
     </div>
     <div class="stats">
-      <div><b id="s-total">–</b><span>Total students</span></div>
-      <div><b id="s-avg">–</b><span>Average marks</span></div>
-      <div><b id="s-top">–</b><span>Highest marks</span></div>
-      <div><b id="s-courses">–</b><span>Courses</span></div>
+      <div class="stat"><svg class="i"><use href="#users"/></svg><div><b id="s-total">–</b><span>Students enrolled</span></div></div>
+      <div class="stat"><svg class="i"><use href="#book"/></svg><div><b id="s-courses">–</b><span>Courses running</span></div></div>
+      <div class="stat"><svg class="i"><use href="#book"/></svg><div><b id="s-top">–</b><span>Most popular course</span></div></div>
     </div>
-
-    <section class="project-overview" aria-labelledby="project-about-title">
-      <div class="project-intro">
-        <h2 id="project-about-title">About the Project</h2>
-        <p>
-          The Student Management System is a web-based application designed to make
-          student record management simple and organized. It allows users to maintain
-          student details, manage academic marks, and quickly find the information they need
-          from one place.
-        </p>
-      </div>
-
-      <h2 class="project-section-heading">What You Can Do</h2>
-      <div class="project-grid">
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">＋</div>
-          <h3>Add Student Records</h3>
-          <p>Register a student by entering a unique ID, name, age, course and marks.</p>
-        </article>
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">▤</div>
-          <h3>View and Search</h3>
-          <p>View the student list and quickly search records by student ID, name or course.</p>
-        </article>
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">✎</div>
-          <h3>Update Details</h3>
-          <p>Edit existing student information while keeping the student ID unchanged.</p>
-        </article>
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">⌫</div>
-          <h3>Delete Records</h3>
-          <p>Remove a student record when it is no longer required, with a confirmation step.</p>
-        </article>
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">↕</div>
-          <h3>Sort and Filter</h3>
-          <p>Organize the list by ID, name or marks, and filter students by course.</p>
-        </article>
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">★</div>
-          <h3>Academic Insights</h3>
-          <p>See total students, average marks, highest marks, course count and top performers.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="project-overview panel" aria-labelledby="technology-title">
-      <h2 id="technology-title">Technology Stack</h2>
-      <p class="project-intro">
-        The application uses a Python backend to handle student operations and a
-        browser-based interface to interact with the system.
-      </p>
-      <div class="project-stack" aria-label="Technologies used">
-        <span>Python</span>
-        <span>FastAPI</span>
-        <span>MySQL</span>
-        <span>HTML5</span>
-        <span>CSS3</span>
-        <span>JavaScript</span>
-        <span>REST API</span>
-      </div>
-    </section>
-
-    <section class="project-overview panel" aria-labelledby="workflow-title">
-      <h2 id="workflow-title">How the System Works</h2>
-      <div class="project-steps">
-        <div class="project-step">
-          <span>1</span>
-          <b>Enter Details</b>
-          <p>Fill in the student's ID, name, age, course and marks.</p>
-        </div>
-        <div class="project-step">
-          <span>2</span>
-          <b>Send Request</b>
-          <p>The frontend sends the operation to the FastAPI backend through an API request.</p>
-        </div>
-        <div class="project-step">
-          <span>3</span>
-          <b>Process and Store</b>
-          <p>The backend validates and processes the request and works with the database.</p>
-        </div>
-        <div class="project-step">
-          <span>4</span>
-          <b>Display Results</b>
-          <p>The application displays the latest student records and dashboard statistics.</p>
-        </div>
-      </div>
-      <div class="project-note">
-        <b>Project Goal</b>
-        <p>
-          To provide a simple and user-friendly way to maintain student information,
-          reduce manual record keeping, and make student data easier to access and manage.
-        </p>
-      </div>
-    </section>
-
-    <div class="panel"><h2>Top performers</h2><div class="wrap"><table>
-      <thead><tr><th>Name</th><th>Course</th><th>Marks</th></tr></thead><tbody id="top-body"></tbody>
-    </table></div></div>
+    <div class="about">
+      <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=85" alt="Students studying together" loading="lazy">
+      <div><h2>Everything you need to manage students</h2><ul>
+        <li><svg class="i"><use href="#plus"/></svg><div><h3>Quick admission</h3><p>Add a new student with one short form.</p></div></li>
+        <li><svg class="i"><use href="#search"/></svg><div><h3>Instant search</h3><p>Search by name, ID or course.</p></div></li>
+        <li><svg class="i"><use href="#edit"/></svg><div><h3>Easy updates</h3><p>Correct or remove a record in a few clicks.</p></div></li>
+      </ul></div>
+    </div>
   </section>
 
   <section id="students" class="panel" hidden>
     <div class="head"><h2>Students</h2>
-      <div class="row"><button class="btn plain" id="refresh">Refresh</button><a class="btn" href="#add">Add student</a></div>
+      <div class="row"><button class="btn plain" id="refresh">Refresh</button></div>
     </div>
     <div class="row tools">
-      <input id="query" type="search" placeholder="Search by ID, name or course" aria-label="Search students">
+      <input id="query" type="search" placeholder="Search by ID, name, gender or course" aria-label="Search students">
       <select id="course-filter" aria-label="Filter by course"></select>
-      <select id="sort" aria-label="Sort by"><option value="id">Sort by ID</option><option value="name">Sort by name</option><option value="marks">Sort by marks</option></select>
+      <select id="sort" aria-label="Sort by"><option value="id">Sort by ID</option><option value="name">Sort by name</option></select>
     </div>
     <div class="wrap"><table>
-      <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Course</th><th>Marks</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Student ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Course</th><th>Actions</th></tr></thead>
       <tbody id="body"></tbody>
     </table></div>
     <p id="count" role="status"></p>
   </section>
-
-  <section id="add" class="panel form" hidden>
-    <h2 id="form-title">Add student</h2>
-    <form id="form">
-      <div class="grid">
-        <label>Student ID<input id="student_id" type="number" min="1" step="1" required></label>
-        <label>Name<input id="name" maxlength="100" required></label>
-        <label>Age<input id="age" type="number" min="1" max="120" step="1" required></label>
-        <label>Course<input id="course" maxlength="100" required></label>
-        <label>Marks (0 to 100)<input id="marks" type="number" min="0" max="100" step="0.01" required></label>
-      </div>
-      <div class="row"><button class="btn" id="save">Save student</button><button type="button" class="btn plain" id="cancel">Cancel</button></div>
-    </form>
-  </section>
-
-  <section id="about" class="panel form" hidden>
-    <h2>Help</h2>
-    <p><b>Add a student:</b> open Add student, fill in every field and save. Each ID must be unique.</p>
-    <p><b>Change a record:</b> open Students and choose Edit. The ID cannot be changed.</p>
-    <p><b>Cannot connect?</b> Check that the FastAPI server is running on port 8000.</p>
-  </section>
 </main>
 <footer>Student Management System</footer>
-
 <div id="toast" role="alert" hidden></div>
+
+<dialog id="add" aria-labelledby="form-title">
+  <button type="button" class="close" id="close" aria-label="Close">×</button>
+  <h2 id="form-title">Add student</h2>
+  <form id="form">
+    <div class="grid">
+      <label>Student ID<input id="student_id" type="number" min="1" step="1" required></label>
+      <label>Name<input id="name" maxlength="100" required></label>
+      <label>Age<input id="age" type="number" min="1" max="120" step="1" required></label>
+      <label>Gender<select id="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+      <label>Course<input id="course" maxlength="100" required></label>
+    </div>
+    <p id="form-error" role="alert"></p>
+    <div class="row"><button class="btn" id="save">Save student</button><button type="button" class="btn plain" id="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
 <dialog id="confirm">
   <form method="dialog">
     <h3>Delete student?</h3><p id="confirm-text"></p>
@@ -238,12 +98,11 @@
 <script>
 const API = "http://127.0.0.1:8000";
 const $ = id => document.getElementById(id);
-const FIELDS = ["student_id", "name", "age", "course", "marks"];
 let students = [], editingId = null, loaded = false, timer;
 
-function toast(message, isError = false) {
+function toast(text, isError = false) {
   const t = $("toast");
-  t.textContent = message;
+  t.textContent = text;
   t.className = isError ? "error" : "";
   t.hidden = false;
   clearTimeout(timer);
@@ -255,7 +114,7 @@ async function api(path, method = "GET", data) {
   try {
     res = await fetch(API + path, data
       ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }
-      : { method });
+      : { method, cache: "no-store" });
   } catch {
     throw new Error("Cannot connect to the API. Start FastAPI on port 8000.");
   }
@@ -272,100 +131,83 @@ async function load() {
     students = (await api("/students")).data;
     loaded = true;
     render();
+    return true;
   } catch (e) {
     loaded = false;
-    message($("body"), 6, "Could not load students. Press Refresh to try again.");
-    message($("top-body"), 3, "Could not load students.");
-    ["s-total", "s-avg", "s-top", "s-courses"].forEach(i => $(i).textContent = "–");
+    message("Could not load students. Press Refresh to try again.");
     $("count").textContent = "";
+    ["s-total", "s-courses", "s-top"].forEach(id => $(id).textContent = "–");
     toast(e.message, true);
   }
 }
 
-function message(body, span, text) {
-  body.replaceChildren();
-  const cell = body.insertRow().insertCell();
-  cell.colSpan = span;
+function message(text) {
+  $("body").replaceChildren();
+  const cell = $("body").insertRow().insertCell();
+  cell.colSpan = 6;
   cell.className = "empty";
   cell.textContent = text;
 }
 
-function addRow(body, values) {
-  const row = body.insertRow();
-  values.forEach(v => row.insertCell().textContent = v);
-  return row;
-}
-
-function button(text, style, action) {
+function iconButton(label, icon, style, action) {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "icon-btn " + (style === "danger" ? "delete-icon" : "edit-icon");
-  b.setAttribute("aria-label", text);
-  b.title = text;
-  b.innerHTML = style === "danger"
-    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7"/></svg>'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg>';
+  b.className = "icon-btn " + style;
+  b.title = label;
+  b.setAttribute("aria-label", label);
+  b.innerHTML = icon === "delete"
+    ? '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/></svg>'
+    : '<svg viewBox="0 0 24 24"><use href="#edit"/></svg>';
   b.onclick = action;
   return b;
 }
 
-function visible() {
-  const q = $("query").value.trim().toLowerCase(), c = $("course-filter").value, key = $("sort").value;
-  return students
-    .filter(s => (!c || s.course === c) && `${s.id} ${s.name} ${s.course}`.toLowerCase().includes(q))
-    .sort((a, b) => key === "name" ? a.name.localeCompare(b.name) : key === "marks" ? b.marks - a.marks : a.id - b.id);
-}
-
 function renderTable() {
   if (!loaded) return;
-  const list = visible(), body = $("body");
-  body.replaceChildren();
+  const q = $("query").value.trim().toLowerCase(), c = $("course-filter").value, key = $("sort").value;
+  const list = students
+    .filter(s => (!c || s.course === c) && `${s.id} ${s.name} ${s.course} ${s.gender}`.toLowerCase().includes(q))
+    .sort((a, b) => key === "name" ? a.name.localeCompare(b.name) : a.id - b.id);
+  $("body").replaceChildren();
   list.forEach(s => {
-    const cell = addRow(body, [s.id, s.name, s.age, s.course, s.marks]).insertCell();
+    const row = $("body").insertRow();
+    [s.id, s.name, s.age, s.gender, s.course].forEach(v => row.insertCell().textContent = v);
+    const cell = row.insertCell();
     cell.className = "actions";
-    cell.append(button("Edit", "plain", () => edit(s.id)), button("Delete", "danger", () => remove(s)));
+    cell.append(iconButton("Edit", "edit", "edit-icon", () => edit(s.id)), iconButton("Delete", "delete", "delete-icon", () => remove(s)));
   });
-  if (!list.length) message(body, 6, students.length ? "No students match your search." : "No students yet. Choose Add student to create the first record.");
+  if (!list.length) message(students.length ? "No students match your search." : "No students yet. Choose Add student to create the first record.");
   $("count").textContent = `Showing ${list.length} of ${students.length} students`;
 }
 
 function render() {
   const courses = [...new Set(students.map(s => s.course))].sort();
+  $("s-total").textContent = students.length;
+  $("s-courses").textContent = courses.length;
+  const counts = {};
+  students.forEach(s => counts[s.course] = (counts[s.course] || 0) + 1);
+  $("s-top").textContent = courses.sort((a, b) => counts[b] - counts[a])[0] || "–";
+  courses.sort();
   const select = $("course-filter"), chosen = select.value;
   select.replaceChildren(new Option("All courses", ""), ...courses.map(c => new Option(c, c)));
   select.value = courses.includes(chosen) ? chosen : "";
-
-  const marks = students.map(s => s.marks);
-  $("s-total").textContent = students.length;
-  $("s-avg").textContent = marks.length ? (marks.reduce((a, b) => a + b, 0) / marks.length).toFixed(1) : "–";
-  $("s-top").textContent = marks.length ? Math.max(...marks) : "–";
-  $("s-courses").textContent = courses.length;
-
-  $("top-body").replaceChildren();
-  [...students].sort((a, b) => b.marks - a.marks).slice(0, 5)
-    .forEach(s => addRow($("top-body"), [s.name, s.course, s.marks]));
-  if (!students.length) message($("top-body"), 3, "No students yet.");
   renderTable();
 }
 
-function resetForm() {
+function openForm(s) {
   $("form").reset();
-  editingId = null;
-  $("student_id").readOnly = false;
-  $("form-title").textContent = "Add student";
-  $("save").textContent = "Save student";
+  $("form-error").textContent = "";
+  editingId = s ? s.id : null;
+  if (s) ["name", "age", "gender", "course"].forEach(f => $(f).value = s[f]);
+  if (s) $("student_id").value = s.id;
+  $("student_id").readOnly = !!s;
+  $("form-title").textContent = $("save").textContent = s ? "Update student" : "Add student";
+  $("add").showModal();
 }
 
 async function edit(id) {
-  try {
-    const s = await api(`/students/${id}`);
-    editingId = s.id;
-    FIELDS.forEach(f => $(f).value = s[f === "student_id" ? "id" : f]);
-    $("student_id").readOnly = true;
-    $("form-title").textContent = "Update student";
-    $("save").textContent = "Update student";
-    location.hash = "add";
-  } catch (e) { toast(e.message, true); }
+  try { openForm(await api(`/students/${id}`)); }
+  catch (e) { toast(e.message, true); }
 }
 
 function remove(s) {
@@ -376,7 +218,6 @@ function remove(s) {
     if (d.returnValue !== "yes") return;
     try {
       toast((await api(`/students/${s.id}`, "DELETE")).message);
-      if (editingId === s.id) resetForm();
       await load();
     } catch (e) { toast(e.message, true); }
   };
@@ -387,31 +228,40 @@ $("form").onsubmit = async event => {
   event.preventDefault();
   const data = {
     id: Number($("student_id").value), name: $("name").value.trim(), age: Number($("age").value),
-    course: $("course").value.trim(), marks: Number($("marks").value)
+    gender: $("gender").value, course: $("course").value.trim()
   };
-  if (!data.name || !data.course) return toast("Name and course cannot be empty.", true);
+  if (!data.name || !data.course) return $("form-error").textContent = "Please enter a name and course.";
   $("save").disabled = true;
   try {
     const editing = editingId !== null;
     const result = await api(editing ? `/students/${editingId}` : "/students", editing ? "PUT" : "POST", data);
+    $("add").close();
     toast(result.message);
-    resetForm();
     await load();
     location.hash = "students";
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { $("form-error").textContent = e.message; }
   finally { $("save").disabled = false; }
 };
 
 function route() {
-  const page = ["students", "add", "about"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  const page = location.hash === "#students" ? "students" : "home";
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== page);
   document.querySelectorAll(".nav nav a").forEach(a =>
     a.hash === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
 }
 
-$("cancel").onclick = () => { resetForm(); location.hash = "students"; };
-$("refresh").onclick = load;
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => openForm());
+$("cancel").onclick = $("close").onclick = () => $("add").close();
+$("refresh").onclick = async () => {
+  const b = $("refresh");
+  b.disabled = true;
+  b.textContent = "Refreshing…";
+  $("query").value = $("course-filter").value = "";
+  if (await load()) toast("Student list updated");
+  b.disabled = false;
+  b.textContent = "Refresh";
+};
 $("query").oninput = $("course-filter").onchange = $("sort").onchange = renderTable;
 window.onhashchange = route;
 route();
